@@ -929,13 +929,18 @@ export class Koppelia {
     /**
      * The session's languages, ordered: the first is the one to show. Today the residence's main
      * language. `["fr-FR"]` when the console is too old to know languages or does not answer.
-     * Asked once, then remembered for the page's life.
+     * The console's answer is remembered for the page's life; a missing answer is not, so a
+     * console busy at the page's start is asked again next time.
      * @param refresh Ask the console again instead of the remembered answer.
      */
     public getLocales(refresh = false): Promise<string[]> {
         if (this.__sessionLocales === null || refresh) {
-            this.__sessionLocales = this._askMaster(LocaleRequest.getSessionLocales, {}, AUTO_MODE_REQUEST_TIMEOUT_MS)
-                .then((response) => parseLocales(response?.getParam("locales", null)));
+            const asked = this._askMaster(LocaleRequest.getSessionLocales, {}, AUTO_MODE_REQUEST_TIMEOUT_MS)
+                .then((response) => {
+                    if (response === null && this.__sessionLocales === asked) this.__sessionLocales = null;
+                    return parseLocales(response?.getParam("locales", null));
+                });
+            this.__sessionLocales = asked;
         }
         return this.__sessionLocales;
     }

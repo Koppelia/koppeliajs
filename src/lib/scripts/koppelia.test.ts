@@ -730,12 +730,17 @@ describe('Koppelia session languages', () => {
 		expect(sentExecs().filter((exec) => exec === 'getSessionLocales')).toHaveLength(1);
 	});
 
-	it('treats an old console (no answer) as a French session', async () => {
+	it('treats an old console (no answer) as a French session, and asks again next time', async () => {
 		vi.useFakeTimers();
-		const p = Koppelia.instance.getLocales();
+		const k = Koppelia.instance;
+		const p = k.getLocales();
 		vi.advanceTimersByTime(3100);
 		await expect(p).resolves.toEqual(['fr-FR']);
 		vi.useRealTimers();
+		socketOf().emitOpen();
+		const again = k.getLocales();
+		respondTo('getSessionLocales', { locales: ['fr-CA'] });
+		await expect(again).resolves.toEqual(['fr-CA']);
 	});
 
 	it('treats an empty or broken answer as a French session', async () => {
