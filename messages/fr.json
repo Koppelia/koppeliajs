@@ -1,0 +1,16 @@
+{
+	"koppelia.back": "Retour",
+	"koppelia.continue": "Continuer",
+	"koppelia.finish": "Terminer",
+	"koppelia.next": "Suivant",
+	"koppelia.pause": "Pause",
+	"koppelia.player": "Joueur",
+	"koppelia.players": "{count, plural, one {# joueur} other {# joueurs}}",
+	"koppelia.points": "{count, plural, one {# point} other {# points}}",
+	"koppelia.quit": "Quitter",
+	"koppelia.replay": "Rejouer",
+	"koppelia.resume": "Reprendre",
+	"koppelia.start": "Commencer",
+	"koppelia.team": "Équipe",
+	"koppelia.well_done": "Bravo !"
+}

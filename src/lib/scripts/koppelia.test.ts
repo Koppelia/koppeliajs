@@ -718,3 +718,45 @@ describe('Koppelia autonomous mode', () => {
 		expect(cb).toHaveBeenCalledWith(false);
 	});
 });
+
+describe('Koppelia session languages', () => {
+	it('asks the console once and remembers the answer', async () => {
+		const k = Koppelia.instance;
+		socketOf().emitOpen();
+		const first = k.getLocales();
+		respondTo('getSessionLocales', { locales: ['fr-CA', 'en-CA'] });
+		await expect(first).resolves.toEqual(['fr-CA', 'en-CA']);
+		await expect(k.getLocales()).resolves.toEqual(['fr-CA', 'en-CA']);
+		expect(sentExecs().filter((exec) => exec === 'getSessionLocales')).toHaveLength(1);
+	});
+
+	it('treats an old console (no answer) as a French session', async () => {
+		vi.useFakeTimers();
+		const p = Koppelia.instance.getLocales();
+		vi.advanceTimersByTime(3100);
+		await expect(p).resolves.toEqual(['fr-FR']);
+		vi.useRealTimers();
+	});
+
+	it('treats an empty or broken answer as a French session', async () => {
+		const k = Koppelia.instance;
+		socketOf().emitOpen();
+		const p = k.getLocales();
+		respondTo('getSessionLocales', { locales: [] });
+		await expect(p).resolves.toEqual(['fr-FR']);
+	});
+
+	it('switches the game to the catalog of the session language, once', async () => {
+		const k = Koppelia.instance;
+		socketOf().emitOpen();
+		let current: 'fr' | 'fr-CA' = 'fr';
+		const setLocale = vi.fn((locale: 'fr' | 'fr-CA') => (current = locale));
+		const runtime = { locales: ['fr', 'fr-CA'] as const, baseLocale: 'fr' as const, getLocale: () => current, setLocale };
+		const p = k.followSessionLocale(runtime);
+		respondTo('getSessionLocales', { locales: ['fr-CA'] });
+		await expect(p).resolves.toBe('fr-CA');
+		expect(setLocale).toHaveBeenCalledWith('fr-CA');
+		await expect(k.followSessionLocale(runtime)).resolves.toBeNull();
+		expect(setLocale).toHaveBeenCalledTimes(1);
+	});
+});

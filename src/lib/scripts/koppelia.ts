@@ -17,6 +17,7 @@ import { logger, setDebugMode } from "./logger.js";
 import { CustomCallbacks } from "./customCallback.js";
 import { CLOCK_SYNC_INTERVAL_MS, ConsoleClock } from "./consoleClock.js";
 import { Song } from "./song.js";
+import { LocaleRequest, parseLocales, switchToSessionLocale, type LocaleRuntime } from "./locale.js";
 import { ParticipantRegistry } from "./participants.js";
 import {
     type ParticipantResult,
@@ -54,6 +55,7 @@ export class Koppelia {
     private __activityPending = false;
     private __activityStateSeen = 0;
     private __autoModeContext: Promise<AutoModeContext | null> | null = null;
+    private __sessionLocales: Promise<string[]> | null = null;
     private __autoStepFinished = false;
 
     private constructor() {
@@ -922,6 +924,32 @@ export class Koppelia {
                 .then((response) => (response ? parseAutoModeContext(response.getParam("context", null)) : null));
         }
         return this.__autoModeContext;
+    }
+
+    /**
+     * The session's languages, ordered: the first is the one to show. Today the residence's main
+     * language. `["fr-FR"]` when the console is too old to know languages or does not answer.
+     * Asked once, then remembered for the page's life.
+     * @param refresh Ask the console again instead of the remembered answer.
+     */
+    public getLocales(refresh = false): Promise<string[]> {
+        if (this.__sessionLocales === null || refresh) {
+            this.__sessionLocales = this._askMaster(LocaleRequest.getSessionLocales, {}, AUTO_MODE_REQUEST_TIMEOUT_MS)
+                .then((response) => parseLocales(response?.getParam("locales", null)));
+        }
+        return this.__sessionLocales;
+    }
+
+    /**
+     * Shows the game in the session's language: call it once in the root layout, on the client,
+     * with the game's Paraglide runtime. When another catalog fits better it switches (Paraglide
+     * reloads the page); otherwise nothing happens. Never switches twice for nothing.
+     * @returns the locale switched to, or null when nothing changed.
+     */
+    public async followSessionLocale<Locale extends string>(runtime: LocaleRuntime<Locale>): Promise<Locale | null> {
+        const locales = await this.getLocales();
+        const storage = typeof sessionStorage === "undefined" ? null : sessionStorage;
+        return switchToSessionLocale(locales, runtime, storage);
     }
 
     /**

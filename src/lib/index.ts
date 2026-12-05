@@ -23,6 +23,8 @@ import { ParticipantRegistry, residentKey } from "./scripts/participants.js";
 import type { Participant, ParticipantEntry } from "./scripts/participants.js";
 import { AutonomousRequest } from "./scripts/autonomous.js";
 import type { AutoModeContext, AssistantPurpose, AssistantRequest, SpeechResult } from "./scripts/autonomous.js";
+import { LocaleRequest, DEFAULT_LOCALES } from "./scripts/locale.js";
+import type { LocaleRuntime } from "./scripts/locale.js";
 
 import { updateRoute, routeType } from './stores/routeStore.js';
 import { audioManager, AudioManager  } from './stores/audioManager.js';
@@ -31,5 +33,5 @@ import { audioManager, AudioManager  } from './stores/audioManager.js';
 
 export { KBase, GrowableElement, Button, ResizableText }   // Compoenents
 
-export { updateRoute, routeType, Koppelia, Console, Message, Device, Play, Song, audioManager, Resident, AudioManager, DeviceError, MicLimitError, ParticipantRegistry, residentKey, AutonomousRequest, Vision, VisionError, VisionRequest};    //  libraries and store
-export type { MicConfig, MicEffect, ParticipantResult, Participant, ParticipantEntry, AutoModeContext, AssistantPurpose, AssistantRequest, SpeechResult, ReleasePacket, SwingPacket, ThrowPacket, PoseData, RecordingOptions, VisionCameraState, VisionModuleHandle, VisionStatus };
+export { updateRoute, routeType, Koppelia, Console, Message, Device, Play, Song, audioManager, Resident, AudioManager, DeviceError, MicLimitError, ParticipantRegistry, residentKey, AutonomousRequest, Vision, VisionError, VisionRequest, LocaleRequest, DEFAULT_LOCALES};    //  libraries and store
+export type { MicConfig, MicEffect, ParticipantResult, Participant, ParticipantEntry, AutoModeContext, AssistantPurpose, AssistantRequest, SpeechResult, ReleasePacket, SwingPacket, ThrowPacket, PoseData, RecordingOptions, VisionCameraState, VisionModuleHandle, VisionStatus, LocaleRuntime };

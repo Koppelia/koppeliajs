@@ -105,6 +105,18 @@ Public API is declared in `src/lib/index.ts`:
 
 Server-side export (`./server` subpath): `KoppeliaServerApi` — an Express server (port 2227) game projects run server-side to serve play content files from `/koppelia/games/<gameId>/plays/`.
 
+### Languages
+
+`koppelia.getLocales()` asks the console (`getSessionLocales`) for the session's languages,
+ordered, the first to show; `["fr-FR"]` on an older console. A game translated with Paraglide calls
+`koppelia.followSessionLocale({ locales, baseLocale, getLocale, setLocale })` once in its root
+layout on the client: it switches catalog (page reload) only when another fits better, never in a
+loop (the rule is `localeToSwitchTo` of `@koppelia/i18n-tools/resolve`).
+
+`messages/fr.json` (shipped in the package) holds the words every game shares, keys `koppelia.*`
+(Commencer, Pause, Joueur, Bravo…). A game lays them under its own catalogs with
+`koppelia-i18n build --with node_modules/@koppelia/koppeliajs/messages` and never redefines them.
+
 ### Media URLs
 
 The Filarmonic media API runs at `http://<hostname>:8000`. Use `koppelia.getMediaLink(path)` to build URLs and `koppelia.fixMediaUrl(url)` to normalize URLs that were cached by one peer (e.g., controller) and need to work on another (e.g., monitor).
