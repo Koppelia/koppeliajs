@@ -77,7 +77,7 @@
 		"vitest": "^4.1.10"
 	},
 	"dependencies": {
-		"@koppelia/i18n-tools": "0.3.0",
+		"@koppelia/i18n-tools": "0.3.1",
 		"express": "^4.21.2",
 		"fs": "^0.0.1-security",
 		"uuid": "^11.1.0"

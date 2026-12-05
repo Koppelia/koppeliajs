@@ -100,7 +100,7 @@ Koppelia (singleton, src/lib/scripts/koppelia.ts)
 
 Public API is declared in `src/lib/index.ts`:
 - **Classes**: `Koppelia`, `Device`, `Play`, `Resident`, `Song`, `Console`, `Message`, `AudioManager`
-- **Svelte components**: `KBase`, `GrowableElement`, `Button`, `ResizableText`
+- **Svelte components**: `KBase`, `GrowableElement`, `Button`, `ResizableText`, `RichText`
 - **Stores/functions**: `routeType`, `updateRoute`, `audioManager`
 
 Server-side export (`./server` subpath): `KoppeliaServerApi` — an Express server (port 2227) game projects run server-side to serve play content files from `/koppelia/games/<gameId>/plays/`.
@@ -116,6 +116,9 @@ loop (the rule is `localeToSwitchTo` of `@koppelia/i18n-tools/resolve`).
 `messages/fr.json` (shipped in the package) holds the words every game shares, keys `koppelia.*`
 (Commencer, Pause, Joueur, Bravo…). A game lays them under its own catalogs with
 `koppelia-i18n build --with node_modules/@koppelia/koppeliajs/messages` and never redefines them.
+
+`RichText` shows a translated text whose emphasised part is written `<b>…</b>` (rendered as
+`<strong>`, never as HTML).
 
 ### Media URLs
 
