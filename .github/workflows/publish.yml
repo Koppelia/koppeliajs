@@ -21,7 +21,11 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: "@koppelia"
 
+      # The token is needed here too: @koppelia/i18n-tools is a private package (the install
+      # failed with 401 « unauthenticated » for 1.16.0 and 1.16.1 without it).
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Gate the release on the type-check and the unit tests.
       - run: npm run check
