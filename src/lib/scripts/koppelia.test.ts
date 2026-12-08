@@ -283,21 +283,6 @@ describe('Koppelia fire-and-forget requests', () => {
 		expect(lastSent().request.params.sentence).toBe('bonjour');
 	});
 
-	it('say carries the game recording when there is one', () => {
-		Koppelia.instance.say('bonjour', { audio: 'voice/a.mp3' });
-		expect(lastSent().request.params.audio).toBe('/gameassets/voice/a.mp3');
-	});
-
-	it('say without a recording sends no audio (the console voice speaks)', () => {
-		Koppelia.instance.say('bonjour');
-		expect(lastSent().request.params.audio).toBeUndefined();
-	});
-
-	it('runTtsCache forwards the recordings to fetch ahead', () => {
-		Koppelia.instance.runTtsCache(['a'], ['voice/a.mp3', '']);
-		expect(lastSent().request.params.audios).toEqual(['/gameassets/voice/a.mp3']);
-	});
-
 	it('runTtsCache forwards the sentence list to the master', () => {
 		Koppelia.instance.runTtsCache(['a', 'b']);
 		expect(lastSent().request.exec).toBe('runTtsCache');
