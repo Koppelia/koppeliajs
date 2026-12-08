@@ -1,3 +1,4 @@
+import { gameAudioPath, type SpeechOptions } from "./voice.js";
 import { get, type Writable } from "svelte/store";
 import { routeType } from "../stores/routeStore.js";
 import { type AnyRequestCallback, Console } from "./console.js";
@@ -849,11 +850,15 @@ export class Koppelia {
     /**
      * Broadcasts a Text-to-Speech synthesis request to the Maestro peer.
      * @param sentence The text string to be spoken out loud.
+     * @param options `audio`: a recording of this sentence the game ships (see `voiceLines`);
+     *   the console plays it, or its own voice when there is none or it cannot be read.
      */
-    public say(sentence: string) {
+    public say(sentence: string, options: SpeechOptions = {}) {
         let sayRequest = new Message();
         sayRequest.setRequest("sayRequest");
         sayRequest.addParam("sentence", sentence);
+        const audio = gameAudioPath(options.audio);
+        if (audio) sayRequest.addParam("audio", audio);
         sayRequest.setDestination(PeerType.MAESTRO, "");
 
         this._console.sendMessage(sayRequest);
@@ -868,11 +873,15 @@ export class Koppelia {
      * instantly and offline. Sentences not pre-cached still work — they fall back
      * to on-device synthesis on first use.
      * @param texts The sentences to synthesize and cache ahead of time.
+     * @param audios Recordings the game ships (see `voiceLines().all()`): the console fetches them
+     *   now, so their first `say` plays at once.
      */
-    public runTtsCache(texts: string[]) {
+    public runTtsCache(texts: string[], audios: string[] = []) {
         let cacheRequest = new Message();
         cacheRequest.setRequest("runTtsCache");
         cacheRequest.addParam("texts", texts);
+        const files = audios.map((a) => gameAudioPath(a)).filter((a): a is string => !!a);
+        if (files.length) cacheRequest.addParam("audios", files);
         cacheRequest.setDestination(PeerType.MASTER, "");
 
         this._console.sendMessage(cacheRequest);
@@ -1043,7 +1052,7 @@ export class Koppelia {
      * a countdown only after the answers were read. If the console never reports the end (older
      * Maestro), it resolves anyway after an estimate of the sentence's length. Never rejects.
      */
-    public sayAndWait(sentence: string): Promise<SpeechResult> {
+    public sayAndWait(sentence: string, options: SpeechOptions = {}): Promise<SpeechResult> {
         return new Promise((resolve) => {
             const id = uuidv4();
             let settled = false;
@@ -1064,6 +1073,8 @@ export class Koppelia {
             sayRequest.setRequest("sayRequest");
             sayRequest.addParam("sentence", sentence);
             sayRequest.addParam("id", id);
+            const audio = gameAudioPath(options.audio);
+            if (audio) sayRequest.addParam("audio", audio);
             sayRequest.setDestination(PeerType.MAESTRO, "");
             this._console.sendMessage(sayRequest);
         });

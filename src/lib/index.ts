@@ -35,4 +35,6 @@ import { audioManager, AudioManager  } from './stores/audioManager.js';
 export { KBase, GrowableElement, Button, ResizableText, RichText }   // Compoenents
 
 export { updateRoute, routeType, Koppelia, Console, Message, Device, Play, Song, audioManager, Resident, AudioManager, DeviceError, MicLimitError, ParticipantRegistry, residentKey, AutonomousRequest, Vision, VisionError, VisionRequest, LocaleRequest, DEFAULT_LOCALES};    //  libraries and store
+export { voiceLines, gameAudioPath } from './scripts/voice.js';
+export type { SpeechOptions, VoiceLines } from './scripts/voice.js';
 export type { MicConfig, MicEffect, ParticipantResult, Participant, ParticipantEntry, AutoModeContext, AssistantPurpose, AssistantRequest, SpeechResult, ReleasePacket, SwingPacket, ThrowPacket, PoseData, RecordingOptions, VisionCameraState, VisionModuleHandle, VisionStatus, LocaleRuntime };
